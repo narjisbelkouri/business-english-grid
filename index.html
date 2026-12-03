@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Business English Word-Search Grid</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Subtle ring outline around each cell of a target word so the 4 words are visibly circled */
+    .ring-pitch {
+      box-shadow: inset 0 0 0 2.5px #2563EB;
+      border-radius: 9999px;
+      background-color: rgba(37, 99, 235, 0.06);
+    }
+
+    .ring-conversion {
+      box-shadow: inset 0 0 0 2.5px #16A34A;
+      border-radius: 9999px;
+      background-color: rgba(22, 163, 74, 0.06);
+    }
+
+    .ring-retention {
+      box-shadow: inset 0 0 0 2.5px #D97706;
+      border-radius: 9999px;
+      background-color: rgba(217, 119, 6, 0.06);
+    }
+
+    .ring-feedback {
+      box-shadow: inset 0 0 0 2.5px #9333EA;
+      border-radius: 9999px;
+      background-color: rgba(147, 51, 234, 0.06);
+    }
+
+    /* Active highlighted fill when clicked */
+    .active-pitch {
+      background-color: #2563EB !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35), inset 0 0 0 2px #1D4ED8 !important;
+      transform: scale(1.05);
+    }
+
+    .active-conversion {
+      background-color: #16A34A !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35), inset 0 0 0 2px #15803D !important;
+      transform: scale(1.05);
+    }
+
+    .active-retention {
+      background-color: #D97706 !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.35), inset 0 0 0 2px #B45309 !important;
+      transform: scale(1.05);
+    }
+
+    .active-feedback {
+      background-color: #9333EA !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 12px rgba(147, 51, 234, 0.35), inset 0 0 0 2px #7E22CE !important;
+      transform: scale(1.05);
+    }
+
+    .grid-cell {
+      transition: all 0.18s ease;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen py-6 px-3 sm:px-6">
+  <main class="max-w-4xl mx-auto space-y-6">
+    <!-- Header Section -->
+    <header class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-sm text-center space-y-2">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold uppercase tracking-wider">
+        Business &amp; Marketing Vocabulary
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+        Business English Word-Search Grid
+      </h1>
+      <p class="text-base sm:text-lg font-medium text-slate-600">
+        Click on a word in the grid to reveal its definition below
+      </p>
+    </header>
+
+    <!-- Grid Card -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-medium text-slate-600">
+          <span>Circled words:</span>
+          <button type="button" onclick="toggleWord('pitch')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 transition cursor-pointer">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#2563EB]"></span>
+            PITCH
+          </button>
+          <button type="button" onclick="toggleWord('conversion')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-green-200 bg-green-50 text-green-700 hover:bg-green-100 transition cursor-pointer">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#16A34A]"></span>
+            CONVERSION
+          </button>
+          <button type="button" onclick="toggleWord('retention')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 transition cursor-pointer">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#D97706]"></span>
+            RETENTION
+          </button>
+          <button type="button" onclick="toggleWord('feedback')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-purple-200 bg-purple-50 text-purple-700 hover:bg-purple-100 transition cursor-pointer">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#9333EA]"></span>
+            FEEDBACK
+          </button>
+        </div>
+
+        <button
+          type="button"
+          id="resetBtn"
+          onclick="resetHighlights()"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 active:scale-95 transition shadow-sm cursor-pointer"
+        >
+          Reset Highlights
+        </button>
+      </div>
+
+      <!-- Scrollable wrapper on very small screens so 10 columns + row headers stay legible -->
+      <div class="overflow-x-auto pb-1">
+        <div id="wordGrid" class="min-w-[440px] max-w-[640px] mx-auto select-none"></div>
+      </div>
+    </section>
+
+    <!-- Definitions Container -->
+    <section id="definitionsSection" class="space-y-3" aria-live="polite">
+      <div id="emptyStateCard" class="bg-white border border-dashed border-slate-300 rounded-2xl p-6 text-center text-slate-500 text-sm sm:text-base">
+        No word highlighted yet. Click any circled word in the grid (or a word badge above) to highlight it and see its definition here.
+      </div>
+      <div id="definitionCards" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * Target words configuration with exact 1-based grid positions:
+     * 1. PITCH: row 2, cols 2-6 horizontally (#2563EB)
+     * 2. CONVERSION: col 9, rows 1-10 vertically downward (#16A34A)
+     * 3. RETENTION: row 8, cols 1-9 horizontally (#D97706)
+     * 4. FEEDBACK: col 4, rows 2-9 vertically downward (#9333EA)
+     */
+    const TARGET_WORDS = {
+      pitch: {
+        id: 'pitch',
+        word: 'PITCH',
+        color: '#2563EB',
+        ringClass: 'ring-pitch',
+        activeClass: 'active-pitch',
+        cardBg: '#EFF6FF',
+        cardBorder: '#2563EB',
+        badgeBg: '#DBEAFE',
+        badgeText: '#1E40AF',
+        positionLabel: 'Row 2, Columns 2–6 (Horizontally)',
+        definition: 'A short, persuasive presentation or statement used to convince a client, customer, or investor to buy a product, accept an offer, or support a business idea.'
+      },
+      conversion: {
+        id: 'conversion',
+        word: 'CONVERSION',
+        color: '#16A34A',
+        ringClass: 'ring-conversion',
+        activeClass: 'active-conversion',
+        cardBg: '#F0FDF4',
+        cardBorder: '#16A34A',
+        badgeBg: '#DCFCE7',
+        badgeText: '#166534',
+        positionLabel: 'Column 9, Rows 1–10 (Vertically Downward)',
+        definition: 'The process of turning a prospect, visitor, or potential customer into an actual paying buyer or someone who completes a desired action.'
+      },
+      retention: {
+        id: 'retention',
+        word: 'RETENTION',
+        color: '#D97706',
+        ringClass: 'ring-retention',
+        activeClass: 'active-retention',
+        cardBg: '#FFFBEB',
+        cardBorder: '#D97706',
+        badgeBg: '#FEF3C7',
+        badgeText: '#92400E',
+        positionLabel: 'Row 8, Columns 1–9 (Horizontally)',
+        definition: 'A company’s ability to keep existing customers coming back over time and continue buying its products or services rather than switching to competitors.'
+      },
+      feedback: {
+        id: 'feedback',
+        word: 'FEEDBACK',
+        color: '#9333EA',
+        ringClass: 'ring-feedback',
+        activeClass: 'active-feedback',
+        cardBg: '#FAF5FF',
+        cardBorder: '#9333EA',
+        badgeBg: '#F3E8FF',
+        badgeText: '#6B21A8',
+        positionLabel: 'Column 4, Rows 2–9 (Vertically Downward)',
+        definition: 'Opinions, reactions, or comments from customers about a product, service, or sales experience that help a business improve quality and sales.'
+      }
+    };
+
+    const GRID_SIZE = 10;
+    const highlightedWords = new Set();
+    const cellWordMap = new Map(); // key: "r-c" (1-based) -> array of wordIds (handles intersections cleanly)
+
+    /**
+     * Builds a map of 1-based coordinates ("row-col") to placed letters and target word IDs.
+     */
+    function buildGridData() {
+      const placedLetters = new Map();
+      const placements = [
+        { id: 'pitch', word: 'PITCH', startRow: 2, startCol: 2, dRow: 0, dCol: 1 },
+        { id: 'conversion', word: 'CONVERSION', startRow: 1, startCol: 9, dRow: 1, dCol: 0 },
+        { id: 'retention', word: 'RETENTION', startRow: 8, startCol: 1, dRow: 0, dCol: 1 },
+        { id: 'feedback', word: 'FEEDBACK', startRow: 2, startCol: 4, dRow: 1, dCol: 0 }
+      ];
+
+      for (const item of placements) {
+        for (let i = 0; i < item.word.length; i++) {
+          const r = item.startRow + i * item.dRow;
+          const c = item.startCol + i * item.dCol;
+          const key = `${r}-${c}`;
+          placedLetters.set(key, item.word[i]);
+
+          if (!cellWordMap.has(key)) {
+            cellWordMap.set(key, []);
+          }
+          cellWordMap.get(key).push(item.id);
+        }
+      }
+
+      // Deterministic pleasant filler letters so the grid stays consistent on reload
+      const fillerAlphabet = 'ABDEGHJKLMNPQRSTVWXYZ';
+      let seed = 42;
+      function nextLetter() {
+        seed = (seed * 1664525 + 1013904223) % 4294967296;
+        return fillerAlphabet[seed % fillerAlphabet.length];
+      }
+
+      const matrix = [];
+      for (let r = 1; r <= GRID_SIZE; r++) {
+        const rowArr = [];
+        for (let c = 1; c <= GRID_SIZE; c++) {
+          const key = `${r}-${c}`;
+          rowArr.push({
+            row: r,
+            col: c,
+            key,
+            letter: placedLetters.get(key) || nextLetter(),
+            wordIds: cellWordMap.get(key) || []
+          });
+        }
+        matrix.push(rowArr);
+      }
+
+      return matrix;
+    }
+
+    /**
+     * Renders the numbered 10x10 grid with column headers (1-10) and row headers (1-10).
+     */
+    function renderGrid() {
+      const container = document.getElementById('wordGrid');
+      const matrix = buildGridData();
+      container.innerHTML = '';
+
+      const gridEl = document.createElement('div');
+      gridEl.className = 'grid grid-cols-11 gap-1.5 sm:gap-2 items-center justify-items-center';
+
+      // Top-left corner spacer
+      const corner = document.createElement('div');
+      corner.className = 'w-7 h-7 sm:w-9 sm:h-9';
+      gridEl.appendChild(corner);
+
+      // Column headers 1..10
+      for (let c = 1; c <= GRID_SIZE; c++) {
+        const colHeader = document.createElement('div');
+        colHeader.className = 'w-7 h-7 sm:w-9 sm:h-9 flex items-center justify-center text-xs sm:text-sm font-bold text-slate-500';
+        colHeader.textContent = c;
+        gridEl.appendChild(colHeader);
+      }
+
+      // Rows 1..10
+      for (let r = 1; r <= GRID_SIZE; r++) {
+        const rowHeader = document.createElement('div');
+        rowHeader.className = 'w-7 h-7 sm:w-9 sm:h-9 flex items-center justify-center text-xs sm:text-sm font-bold text-slate-500';
+        rowHeader.textContent = r;
+        gridEl.appendChild(rowHeader);
+
+        for (let c = 1; c <= GRID_SIZE; c++) {
+          const cellData = matrix[r - 1][c - 1];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.key = cellData.key;
+          btn.dataset.wordIds = cellData.wordIds.join(',');
+          btn.textContent = cellData.letter;
+
+          const isTarget = cellData.wordIds.length > 0;
+          const primaryWordId = cellData.wordIds[0];
+          const ringClass = isTarget ? TARGET_WORDS[primaryWordId].ringClass : '';
+
+          btn.className = [
+            'grid-cell w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center text-sm sm:text-base font-bold rounded-lg',
+            isTarget
+              ? `${ringClass} text-slate-900 cursor-pointer hover:opacity-90`
+              : 'bg-slate-50 text-slate-700 border border-slate-200/80 cursor-default'
+          ].join(' ');
+
+          if (isTarget) {
+            btn.setAttribute('aria-label', `Row ${r}, Column ${c}, letter ${cellData.letter} (part of ${cellData.wordIds.map(id => TARGET_WORDS[id].word).join(' and ')})`);
+            btn.addEventListener('click', () => {
+              // Toggle the word(s) on this cell
+              cellData.wordIds.forEach((wId) => toggleWord(wId));
+            });
+          } else {
+            btn.setAttribute('aria-label', `Row ${r}, Column ${c}, letter ${cellData.letter}`);
+            btn.tabIndex = -1;
+          }
+
+          gridEl.appendChild(btn);
+        }
+      }
+
+      container.appendChild(gridEl);
+    }
+
+    /**
+     * Toggles highlight state for a given target word ID and refreshes cells + definitions.
+     */
+    function toggleWord(wordId) {
+      if (!TARGET_WORDS[wordId]) return;
+
+      if (highlightedWords.has(wordId)) {
+        highlightedWords.delete(wordId);
+      } else {
+        highlightedWords.add(wordId);
+      }
+
+      syncGridHighlights();
+      renderDefinitions();
+    }
+
+    /**
+     * Updates cell styles based on currently highlighted target words.
+     */
+    function syncGridHighlights() {
+      const allActiveClasses = Object.values(TARGET_WORDS).map((w) => w.activeClass);
+      const buttons = document.querySelectorAll('#wordGrid button[data-word-ids]');
+
+      buttons.forEach((btn) => {
+        const wIds = (btn.dataset.wordIds || '').split(',').filter(Boolean);
+        allActiveClasses.forEach((cls) => btn.classList.remove(cls));
+
+        // Apply highlight color of the most recently activated word that owns this cell
+        const activeList = Array.from(highlightedWords);
+        let appliedWord = null;
+        for (let i = activeList.length - 1; i >= 0; i--) {
+          if (wIds.includes(activeList[i])) {
+            appliedWord = TARGET_WORDS[activeList[i]];
+            break;
+          }
+        }
+
+        if (appliedWord) {
+          btn.classList.add(appliedWord.activeClass);
+        }
+      });
+    }
+
+    /**
+     * Renders colored definition cards below the grid for each highlighted word.
+     */
+    function renderDefinitions() {
+      const emptyCard = document.getElementById('emptyStateCard');
+      const cardsContainer = document.getElementById('definitionCards');
+      cardsContainer.innerHTML = '';
+
+      if (highlightedWords.size === 0) {
+        emptyCard.classList.remove('hidden');
+        return;
+      }
+
+      emptyCard.classList.add('hidden');
+
+      highlightedWords.forEach((wordId) => {
+        const info = TARGET_WORDS[wordId];
+        if (!info) return;
+
+        const card = document.createElement('article');
+        card.className = 'rounded-2xl p-4 sm:p-5 border-2 shadow-sm transition-all';
+        card.style.backgroundColor = info.cardBg;
+        card.style.borderColor = info.cardBorder;
+
+        const topRow = document.createElement('div');
+        topRow.className = 'flex items-center justify-between gap-2 mb-2';
+
+        const wordTitle = document.createElement('h2');
+        wordTitle.className = 'text-lg sm:text-xl font-extrabold tracking-wide flex items-center gap-2';
+        wordTitle.style.color = info.color;
+
+        const dot = document.createElement('span');
+        dot.className = 'w-3 h-3 rounded-full inline-block';
+        dot.style.backgroundColor = info.color;
+
+        const titleText = document.createElement('span');
+        titleText.textContent = info.word;
+
+        wordTitle.appendChild(dot);
+        wordTitle.appendChild(titleText);
+
+        const posBadge = document.createElement('span');
+        posBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full';
+        posBadge.style.backgroundColor = info.badgeBg;
+        posBadge.style.color = info.badgeText;
+        posBadge.textContent = info.positionLabel;
+
+        topRow.appendChild(wordTitle);
+        topRow.appendChild(posBadge);
+
+        const defText = document.createElement('p');
+        defText.className = 'text-sm sm:text-base text-slate-700 leading-relaxed';
+        defText.textContent = info.definition;
+
+        card.appendChild(topRow);
+        card.appendChild(defText);
+        cardsContainer.appendChild(card);
+      });
+    }
+
+    /**
+     * Clears all highlighted words and hides definition cards.
+     */
+    function resetHighlights() {
+      highlightedWords.clear();
+      syncGridHighlights();
+      renderDefinitions();
+    }
+
+    // Initialize grid on load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderGrid();
+      renderDefinitions();
+    });
+  </script>
+</body>
+</html>
